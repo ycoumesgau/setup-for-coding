@@ -12,7 +12,7 @@ Replaced, never extended.
   template with its checks, two reviewers and CI (`skills/kickoff/template/`), the overlap
   map, the risk tiers and five optional modules (`skills/kickoff/modules/`).
 - Skills: `kickoff` (start a project), `sync` (bring a project level with the template) and
-  `playbook` (24 decision sheets in four groups, each under 8 KB, in one format).
+  `playbook` (25 decision sheets in four groups, each under 8 KB, in one format).
 - The README and `docs/method.md` say why it is shaped this way and what is not proved.
 - `evals/` holds three cases for `claude plugin eval`; `evals/README.md` says which were
   seen passing and which were not.
