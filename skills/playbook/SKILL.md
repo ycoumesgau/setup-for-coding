@@ -54,5 +54,6 @@ platforms against their current documentation before relying on them.
 | [Model inference](sheets/inference.md) | the product calls a model: providers, cost, residency, measurement |
 | [An agent inside the product](sheets/in-product-agent.md) | the product itself needs an agent, not only a pipeline |
 | [A content MCP for every product](sheets/content-mcp.md) | content should be editable from an assistant without a code change |
+| [OAuth for an MCP server](sheets/mcp-oauth.md) | a hosted assistant app must reach the product's MCP server |
 | [Observability, analytics and consent](sheets/observability-and-consent.md) | errors, product analytics, audit, and what may be measured |
 | [CRM and connectors](sheets/crm-and-connectors.md) | the tools around the product, driven by agents |

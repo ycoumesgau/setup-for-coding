@@ -1,7 +1,7 @@
 ---
 title: A content MCP for every product
 group: ai-ops
-reviewed: 2026-11-23
+reviewed: 2026-12-07
 ---
 
 # A content MCP for every product
@@ -23,14 +23,15 @@ an assistant. Left open by default, the same server can publish, overwrite or de
 1. **What is exposed.** A closed list, declared next to each entity (its purpose, `none`,
    `read` or `write`, and which write operations). Users, keys and grants are never exposed.
 2. **What a write does.** Reads everywhere. Writes land as drafts; publishing is a separate,
-   explicit act.
+   explicit act. A collection without versions may take live writes only if the journal keeps
+   the value before and after, in the write's own transaction.
 3. **How deletion works.** The tool can move a document to the trash, or file a deletion
    request. A person confirms it outside the MCP, in the admin, within a time limit. There is
    never a direct delete tool.
 4. **How keys are scoped.** One role per key, `read` or `write`; an unknown role reads. No
    per-entity checkboxes: the closed list already says what each entity allows.
 5. **How clients authenticate.** API keys suffice for local tools such as Claude Code. Hosted
-   assistant apps need OAuth 2.1.
+   assistant apps need OAuth 2.1: [OAuth for an MCP server](mcp-oauth.md).
 6. **What is recorded, and how it is switched off.** An append-only journal of every call; a
    kill switch for the endpoint.
 
@@ -47,14 +48,9 @@ an assistant. Left open by default, the same server can publish, overwrite or de
 
 When the product runs on Payload, reuse the MCP plugin and OAuth setup proven on the reference
 site (a public single-app site, see Sources) rather than writing another: the plugin for the
-tools, an authorization callback that checks the token and
-filters tools by the closed list, and a pure OAuth module. That module holds clients registered
-in code (no dynamic registration), PKCE S256 only (PKCE: the client proves it started the
-flow), a 60-second code stored hashed and single-use by a unique constraint, signed one-hour
-access tokens, refresh tokens rotated so that reusing one revokes its whole lineage, a consent
-screen that checks the session itself, and a grant re-read on every call so that deleting a
-connection in the admin cuts it at once. The issuer comes from configuration, never from the
-`Host` header. On another stack, start with API keys; the OAuth server is an option to add when
+tools, an authorization callback that checks the token and filters tools by the closed list,
+and a pure OAuth module ([OAuth for an MCP server](mcp-oauth.md)). On another stack, start
+with API keys; the OAuth server is an option to add when
 hosted assistant apps need it. On any stack, deletion is possible only as a request that a
 person confirms outside the MCP; there is never a direct delete tool.
 
@@ -65,7 +61,9 @@ refused and failed calls too, with input cut to 2 KB and no secret. Ask a quoted
 from the owner for writes that change a price.
 
 The limit: the reference setup is single-tenant and leans on internal imports of a beta
-plugin. A multi-tenant product adds tenant checks to every tool and re-tests the plugin at
+plugin (Payload 4). On Payload 3 the plugin's tools are generic (update by `where`, delete)
+and it needs an API-key collection: keep the OAuth module and write a few narrow tools on the
+local API. A multi-tenant product adds tenant checks to every tool and re-tests the plugin at
 each upgrade.
 
 ## Traps
@@ -103,11 +101,10 @@ each upgrade.
   copy and fill. One project made this break `pnpm install`, so no collection lands
   undocumented.
 - A test that lists the exposed tools and compares them with the declared intents.
-- Database tests: an MCP write stays a draft; a deletion request cannot be confirmed through
+- Database tests: an MCP write stays a draft, or, where writes are live, a write whose journal
+  line fails is rolled back; a deletion request cannot be confirmed through
   the MCP; confirmation deletes only a document still in the trash; a refused call is
   journaled; the endpoint answers 503 when switched off and 401 without a token.
-- OAuth tests: code replay, refresh reuse, revocation in flight, invalid request shown without
-  a redirect.
 - A test that pins the list of MCP tools an agent may call without a prompt: adding one is a
   reviewed change.
 
@@ -115,8 +112,6 @@ each upgrade.
 
 - Experience: a production multi-tenant SaaS with its own MCP and OAuth server, a consumer
   platform with plugin write guards and API keys, and a public single-app site on the Payload
-  plugin with OAuth (2026).
+  plugin with OAuth, and a demonstration platform with its own tools on Payload 3 (2026).
 - The reference site is public; its `src/mcp/`, `src/domain/mcp-oauth/` and `docs/adr/` hold
   the setup described above. <https://github.com/ycoumesgau/yoann-coumes-gauchet>
-- OAuth 2.1 with PKCE; RFC 8414 (authorization server metadata); RFC 9728 (protected resource
-  metadata and the `WWW-Authenticate` challenge); RFC 9700 (refresh token rotation).

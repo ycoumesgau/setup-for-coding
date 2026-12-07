@@ -85,7 +85,8 @@ the check that holds the decision, the sources. An agent opens the one sheet its
 - **Surfaces**: design system and prototype to code, mobile, internationalisation,
   documentation and support, billing, e-mail and notifications.
 - **AI and operations**: asynchronous jobs, model inference, an agent inside the product, a
-  content MCP for every product, observability and consent, CRM and connectors.
+  content MCP for every product, OAuth for an MCP server, observability and consent, CRM and
+  connectors.
 
 The index is [skills/playbook/SKILL.md](skills/playbook/SKILL.md).
 
