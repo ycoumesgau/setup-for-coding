@@ -75,6 +75,10 @@ Rules every project starts with:
   is merged by the owner: what binds the project (the checks, CI, this contract, instructions
   for agents, the product requirements) and authentication, tenancy, billing, migrations. The
   script names the files that call for a second review pass.
+- **Token economy** (`docs/agents/token-economy.md`): state the model and the effort at every
+  launch, the cheapest pair that holds; reads and searches go to a cheaper sub-agent at low
+  effort; effort goes down once only the merge is awaited; never re-run what passed. Not
+  checked: review holds it.
 - **A check is believed only after it was seen red.** A pull request names the mutation that
   turned each new check red. After a mutation that stayed green, find which other check
   caught the case, or write the one that does.

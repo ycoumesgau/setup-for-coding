@@ -74,7 +74,7 @@ Without the plugin, the same files can be laid by hand:
 
 ## The playbook
 
-Twenty-four decision sheets, each under 8 KB and in one format: when it matters, what to
+Twenty-six decision sheets, each under 8 KB and in one format: when it matters, what to
 decide, the options, a default with its reason and its limit, the traps already paid for,
 the check that holds the decision, the sources. An agent opens the one sheet its task needs.
 
