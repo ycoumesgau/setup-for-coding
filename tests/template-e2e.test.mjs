@@ -63,6 +63,7 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
     'docs/adr/README.md',
     'docs/plans/README.md',
     'docs/pitfalls/README.md',
+    'docs/agents/token-economy.md',
   ]) {
     assert.ok(received.includes(path), `missing from the template: ${path}`)
     assert.ok(statSync(join(project, path)).isFile(), `not laid: ${path}`)
@@ -70,6 +71,13 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
   assert.match(read('AGENTS.md'), /^# AGENTS\.md — Orchard$/m)
   assert.equal(read('CLAUDE.md').trim(), '@AGENTS.md')
   assert.ok(statSync(join(project, '.githooks/pre-push')).mode & 0o100, 'the pre-push hook lost its execute bit')
+})
+
+test('the contract carries the token economy rule and its detail file, and each reviewer states its effort', () => {
+  assert.match(read('AGENTS.md'), /\*\*Token economy\*\* \(`docs\/agents\/token-economy\.md`\)/)
+  for (const reviewer of ['reviewer-conformity', 'reviewer-risk']) {
+    assert.match(read(`.claude/agents/${reviewer}.md`), /^effort: \w+$/m, `${reviewer} states no effort`)
+  }
 })
 
 test('a placeholder the kickoff did not provide stops the kickoff', () => {

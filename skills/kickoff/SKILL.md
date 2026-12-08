@@ -85,6 +85,8 @@ date and subject. A sheet gives a default; when you depart from it, the ADR says
 - Access: `auth-and-tenancy`, when the product has accounts.
 - Security: answer every question of `security-day-one`. Each answer becomes a rule with its
   check in `AGENTS.md`, or an issue when it must wait.
+- Spending: `token-economy`. Ask the owner which plan or budget the agents run on, then fill
+  the pairs of `docs/agents/token-economy.md` for the kinds of work this project will have.
 - A tracker other than the repository's issues: `decisions-and-escalation` says how the two
   kinds of issue map onto it; record the mapping in an ADR.
 - Whatever else the first release needs: open its sheet when you reach it, not before.
