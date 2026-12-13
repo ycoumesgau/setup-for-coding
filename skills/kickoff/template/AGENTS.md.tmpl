@@ -77,8 +77,8 @@ Rules every project starts with:
   script names the files that call for a second review pass.
 - **Token economy** (`docs/agents/token-economy.md`): state the model and the effort at every
   launch, the cheapest pair that holds; reads and searches go to a cheaper sub-agent at low
-  effort; effort goes down once only the merge is awaited; never re-run what passed. Not
-  checked: review holds it.
+  effort; effort goes to its lowest, unasked, once only a merge or an answer is awaited;
+  never re-run what passed. Not checked: review holds it.
 - **A check is believed only after it was seen red.** A pull request names the mutation that
   turned each new check red. After a mutation that stayed green, find which other check
   caught the case, or write the one that does.
@@ -88,6 +88,12 @@ Rules every project starts with:
   new provider or vendor; a price; a screen or flow with no design; an expense; building less
   than what was specified. An answer that comes after the code is written arrives too late
   to be free.
+- **Design requests stay off the critical path.** Once a run of screens is read against the
+  specification and the design, ask every undrawn screen or state you are sure of in one
+  request, not one per step; a screen whose behaviour is not settled is asked later, never
+  early. Build the rest meanwhile and keep what is undrawn hidden; no button ends in an
+  error, an impossible action is explained before the click. Steps that share files run in
+  sequence in one session rather than in parallel ones. Not checked: review holds it.
 - **A specification is built as written.** Shipping a simpler version "for now" is not a
   session's decision: say what blocks, propose, and let the owner choose.
 - **Review with fresh context**, two rounds at most. `reviewer-conformity` reads every lot

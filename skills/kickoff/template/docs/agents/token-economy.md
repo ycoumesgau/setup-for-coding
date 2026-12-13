@@ -20,7 +20,8 @@ playbook's `token-economy` sheet. Replace each TODO(kickoff) with the project's 
 3. **Reading goes to a cheaper model**: searches, many files, logs, diffs. A sub-agent
    inherits its parent's model unless it is given its own.
 4. **Effort goes down as the work goes down.** Once the pull request is open, watching its
-   queue, CI and review events runs at low effort; raise it for a fix that needs thought.
+   queue, CI and review events runs at the lowest effort, without being asked; raise it for
+   a fix that needs thought.
 5. **Never pay twice.** Re-run only the failing tests; do not re-run a check that passed on
    unchanged files; subscribe to events rather than poll.
 6. **Quality is not traded.** Fresh-context reviewers, the full verify before a pull request

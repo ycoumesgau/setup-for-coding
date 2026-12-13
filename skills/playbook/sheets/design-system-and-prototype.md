@@ -1,7 +1,7 @@
 ---
 title: Design system and prototype to code
 group: surfaces
-reviewed: 2026-11-23
+reviewed: 2026-12-13
 ---
 
 # Design system and prototype to code
@@ -32,6 +32,9 @@ that show the result.
 4. **The kit**: tokens in one CSS file, few levels (tokens, generated primitives,
    compositions, screens), a gallery where every composition renders, contrast computed.
 5. **Captures**: which widths, which states, where the images live.
+6. **When to ask the design**: in batches, at the start of a run of screens, once each
+   screen is read against its specification; never one state per step, never before the
+   behaviour is settled.
 
 ## Options
 
@@ -59,6 +62,12 @@ CI artifacts (one project kept them 14 days). For published images, we recommend
 storage with only the recipe that produces them versioned; neither source project did this,
 and both paid for images in git (see Traps).
 
+When the drawing comes from another session or person, a run of screens starts with one
+pass that lists every undrawn screen and state whose behaviour is settled, asked in one
+request. The code session builds what is drawn, and the data and tests of the rest, while
+the drawing is made; an undrawn state stays hidden, never improvised, and an action the user
+cannot take is explained before the click rather than failing after it.
+
 This stops fitting when there is no prototype at all (internal tools): keep the
 specification and the captures, drop the route-to-frame table.
 
@@ -68,6 +77,10 @@ specification and the captures, drop the route-to-frame table.
   and three rounds of visual review followed, because screens were coded before their
   drawing. A second screen missed its prototype because the session could not render it:
   give sessions a way to render the prototype locally.
+- **One state per round trip.** On one project the design answered each missing state in
+  two to three hours, asked one at a time as the code reached it: the round trips, not the
+  coding, set the pace. The remedy is the batch of Decide 6. The opposite excess is real
+  too: a state asked before its behaviour was settled is drawn twice.
 - **Specifications that grow by amendment.** Median specification 21 KB, the largest 183 KB,
   one with six stacked amendments: reading the current state meant reading everything.
 - **Images in git.** 2,559 images, 377 MB under `docs/`, a 396 MB pack, no LFS; on a small
