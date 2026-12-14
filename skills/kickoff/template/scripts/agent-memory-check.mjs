@@ -14,7 +14,9 @@
  *   - the marks of a story in a loaded file: a dated journal line, a run identifier, a
  *     session link, a counter of occurrences;
  *   - a kickoff placeholder left in the contract;
- *   - a `CLAUDE.md` that holds anything but the import of the contract.
+ *   - a `CLAUDE.md` that holds anything but the import of the contract;
+ *   - an agent definition (`.claude/agents/*.md`) that does not name its model and its effort:
+ *     without them it runs on the model of whoever launches it.
  *
  * What it does not prove: that a rule is right, or that a paragraph is not a story in
  * disguise. Review stays the authority on substance.
@@ -42,6 +44,16 @@ export const DEFAULTS = {
   /** Files loaded into an agent's context: they hold rules, never a story. */
   loaded: ['AGENTS.md', '**/AGENTS.md', '.claude/rules/**/*.md'],
   placeholder: 'TODO(kickoff)',
+}
+
+/** Agent definitions name both, or they inherit the launching session's model. */
+export const AGENT_FILES = '.claude/agents/*.md'
+export const AGENT_MODELS = ['haiku', 'sonnet', 'opus', 'fable']
+export const AGENT_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
+
+const frontmatterField = (text, key) => {
+  const head = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  return head?.[1].match(new RegExp(`^${key}: *(\\S+) *$`, 'm'))?.[1]
 }
 
 /** The only content a `CLAUDE.md` may hold: Claude Code expands it into the contract. */
@@ -83,7 +95,10 @@ const dir = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/'))
 
 /** Every path the check has an opinion on. */
 export const isCovered = (path, config = DEFAULTS) =>
-  base(path) === 'CLAUDE.md' || base(path) === 'AGENTS.md' || config.caps.some((cap) => matches(path, cap.files))
+  base(path) === 'CLAUDE.md' ||
+  base(path) === 'AGENTS.md' ||
+  matches(path, AGENT_FILES) ||
+  config.caps.some((cap) => matches(path, cap.files))
 
 /** Lines of the state section that are not blank, or `null` when the section is missing. */
 export const stateLines = (text, heading) => {
@@ -108,6 +123,17 @@ export const memoryProblems = (files, config = DEFAULTS) => {
       }
       const contract = dir(path) ? `${dir(path)}/AGENTS.md` : 'AGENTS.md'
       if (!paths.has(contract)) problems.push(`${path} imports ${contract}, which does not exist.`)
+      continue
+    }
+
+    if (matches(path, AGENT_FILES)) {
+      const model = frontmatterField(text, 'model')
+      const effort = frontmatterField(text, 'effort')
+      if (!AGENT_MODELS.includes(model) || !AGENT_EFFORTS.includes(effort)) {
+        problems.push(
+          `${path} must name its model (${AGENT_MODELS.join(', ')}) and its effort (${AGENT_EFFORTS.join(', ')}) in its front matter: without them it runs on the model of whoever launches it.`,
+        )
+      }
       continue
     }
 

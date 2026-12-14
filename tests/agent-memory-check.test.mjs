@@ -140,3 +140,19 @@ test('a repository may set its own caps without losing the other defaults', () =
   const found = memoryProblems(repo({ path: 'AGENTS.md', text: contract('x'.repeat(200)) }), config)
   one(found, 'over its 100-byte cap')
 })
+
+const agent = (head) => ({ path: '.claude/agents/reviewer.md', text: `---\nname: reviewer\n${head}---\n\nBody.\n` })
+
+test('an agent definition is covered and must name its model and its effort', () => {
+  assert.equal(isCovered('.claude/agents/reviewer.md'), true)
+  assert.deepEqual(problems({ path: 'AGENTS.md', text: contract() }, agent('model: opus\neffort: high\n')), [])
+  one(problems({ path: 'AGENTS.md', text: contract() }, agent('effort: high\n')), 'must name its model')
+  one(problems({ path: 'AGENTS.md', text: contract() }, agent('model: opus\n')), 'must name its model')
+  one(problems({ path: 'AGENTS.md', text: contract() }, agent('model: opus\neffort: lowish\n')), 'must name its model')
+  one(problems({ path: 'AGENTS.md', text: contract() }, agent('model: gpt\neffort: low\n')), 'must name its model')
+})
+
+test('a model named in the body of an agent definition does not count', () => {
+  const text = '---\nname: reviewer\n---\n\nmodel: opus\neffort: high\n'
+  one(problems({ path: 'AGENTS.md', text: contract() }, { path: '.claude/agents/reviewer.md', text }), 'must name its model')
+})

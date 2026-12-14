@@ -73,12 +73,14 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
   assert.ok(statSync(join(project, '.githooks/pre-push')).mode & 0o100, 'the pre-push hook lost its execute bit')
 })
 
-test('the contract carries the token economy rule and its detail file, and each reviewer states its effort', () => {
+test('the contract carries the token economy rule and its detail file, and each agent names its model and effort', () => {
   assert.match(read('AGENTS.md'), /\*\*Token economy\*\* \(`docs\/agents\/token-economy\.md`\)/)
   assert.match(read('AGENTS.md'), /\*\*Design requests stay off the critical path\.\*\*/)
-  for (const reviewer of ['reviewer-conformity', 'reviewer-risk']) {
-    assert.match(read(`.claude/agents/${reviewer}.md`), /^effort: \w+$/m, `${reviewer} states no effort`)
+  for (const agent of ['reviewer-conformity', 'reviewer-risk', 'Explore']) {
+    assert.match(read(`.claude/agents/${agent}.md`), /^model: \w+$/m, `${agent} names no model`)
+    assert.match(read(`.claude/agents/${agent}.md`), /^effort: \w+$/m, `${agent} states no effort`)
   }
+  assert.match(read('.claude/agents/Explore.md'), /^model: haiku$/m)
 })
 
 test('a placeholder the kickoff did not provide stops the kickoff', () => {
