@@ -3,6 +3,7 @@ name: reviewer-risk
 description: Fresh-context reviewer of the RISK of a lot of code or tooling - security, tenant isolation, access, migrations, secrets, checks. Call it before a pull request opens on any diff that touches code, schema, scripts or CI, and again from whoever merges when the lot touches authentication, tenancy, billing or a migration. Give it the request verbatim, the pull request body and the diff in files, never the story of the session. It replays at least one mutation of its own choice in a throwaway copy of the repository. It returns findings and fixes nothing.
 tools: Read, Grep, Glob, Bash
 disallowedTools: WebFetch, WebSearch
+model: opus
 effort: high
 ---
 
