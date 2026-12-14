@@ -18,18 +18,19 @@ TODO(kickoff) with the project's choice.
 
 | What the task asks | Examples | Model, effort |
 | --- | --- | --- |
-| One precise action at a known place | paste a link through a connector, set a text given word for word, read a CI status, find files, read a log | Haiku, low; medium if the action includes a check |
+| One precise action at a known place, of several calls | set a list of texts given word for word, find files, read a long log | Haiku, low; medium if the action includes a check |
 | A scoped change with no design decision | configuration, text keys, translations, a targeted CSS fix, a bug whose cause is known | Sonnet, medium |
 | The default build work, several steps | a feature, a screen from its design, a route, a fix | Opus, medium |
 | Work where verification matters | schema, migrations, rights, a status machine, a bug whose cause is unknown | Opus, high |
-| Large ambiguous design | architecture, setting up a design system, a root cause nobody finds | Fable, high (set it: the CLI default is medium) |
+| Large ambiguous design | architecture, setting up a design system, a root cause nobody finds | Fable, high (set it: the CLI default is medium), its reason written in the brief |
 | TODO(kickoff): a kind of work proper to this project | | |
 
    The cheapest tier never writes code and never gives a decision or a review verdict.
 
-3. **Reading goes to a cheaper model**: searches and log reading go to `Explore`, redefined
-   in `.claude/agents/` on the cheapest tier at low effort, because the built-in one runs on
-   its parent's model. A task of one tool call opens no thread: the session that has it does it.
+3. **Reading goes to a cheaper model**: searches go to `Explore`, redefined in
+   `.claude/agents/` on the cheapest tier at low effort, because the built-in one runs on its
+   parent's model; a long log, which needs the shell Explore lacks, to a sub-agent launched on
+   the cheapest tier. A task of one tool call opens no thread: the session that has it does it.
 4. **Effort goes down as the work goes down.** Once the pull request is open, watching its
    queue, CI and review events runs at the lowest effort, without being asked; raise it for
    a fix that needs thought.

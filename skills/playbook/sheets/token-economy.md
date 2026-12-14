@@ -49,11 +49,11 @@ error nobody sees cost?
 
 | What the task asks | Examples | Pair |
 | --- | --- | --- |
-| One precise action at a known place | paste a link through a connector, set a text given word for word, read a CI status, find files | cheapest tier, low; medium if it includes a check |
+| One precise action at a known place, of several calls | set a list of texts given word for word, find files, read a long log | cheapest tier, low; medium if it includes a check |
 | A scoped change with no design decision | configuration, text keys, translations, a targeted style fix, a bug whose cause is known | mid tier, medium |
 | The default build work, several steps | a feature, a screen from its design, a route, a fix | the recommended starting model, medium |
 | Work where verification matters | schema, migrations, rights, a status machine, a bug whose cause is unknown | the same, high |
-| Large ambiguous design | architecture, setting up a design system, a root cause nobody finds | top tier, high, never left on a medium default |
+| Large ambiguous design | architecture, setting up a design system, a root cause nobody finds | top tier, high, never left on a medium default, its reason written |
 | Additions to an existing design | a missing state in a frozen canvas | the recommended starting model, medium |
 
 - **In doubt for code, take the stronger model.** Code built on a weak model and reviewed on a
