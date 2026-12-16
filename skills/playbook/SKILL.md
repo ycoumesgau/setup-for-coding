@@ -1,6 +1,6 @@
 ---
 name: playbook
-description: Decision sheets for starting and running a software product built by coding agents. Use it before a structural choice (repository shape, stack, hosting region, data model and migrations, authentication, multi-tenancy, async jobs, model inference, billing, i18n, design system, mobile, documentation, observability, CRM), when setting up how agents work (agent memory, verification and CI, coordination between sessions, decisions and escalation, review, token economy), and when a project meets one of these for the first time. Each sheet gives the questions to settle, the options, a default with its reason, the traps already paid for, and the check that keeps the decision true.
+description: Decision sheets for starting and running a software product built by coding agents. Use it before a structural choice (repository shape, stack, hosting region, data model and migrations, authentication, multi-tenancy, async jobs, model inference, billing, i18n, design system, mobile, documentation, observability, CRM), when setting up how agents work (agent memory, verification and CI, coordination between sessions, pull request size, decisions and escalation, review, token economy), and when a project meets one of these for the first time. Each sheet gives the questions to settle, the options, a default with its reason, the traps already paid for, and the check that keeps the decision true.
 ---
 
 # Playbook
@@ -20,6 +20,7 @@ platforms against their current documentation before relying on them.
 | [Agent memory](sheets/agent-memory.md) | writing or trimming what agents load: the contract, path rules, plans, pitfalls |
 | [Verification and CI](sheets/verification-and-ci.md) | setting up checks and CI, or when CI has become where failures are found |
 | [Coordination between sessions](sheets/coordination-between-sessions.md) | several sessions or accounts work on one repository |
+| [Pull request size](sheets/pull-request-size.md) | deciding what a pull request holds, or when CI and queue time grow faster than features |
 | [Decisions and escalation](sheets/decisions-and-escalation.md) | deciding what a session settles alone and what it asks; choosing a tracker |
 | [Review by fresh-context agents](sheets/review.md) | setting up reviewers, or when review rounds multiply |
 | [Token economy](sheets/token-economy.md) | choosing a model and an effort per session, delegating reads, spending less while only waiting |

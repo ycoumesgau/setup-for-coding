@@ -62,10 +62,13 @@ Rules every project starts with:
   does not cover; the pre-push hook runs it. `node scripts/verify.mjs --full` runs before a
   pull request opens. CI runs the same command: it confirms, it does not discover. A red found
   in CI that the session could have seen is a defect of the session.
-- **One task, one session, one branch, one pull request.** Lots of the same request are
-  commits on one branch. Push a branch often: it costs nothing without a pull request, and it
-  is how other sessions learn what you are touching. Open the pull request when the work is
-  finished, and push to it only a grouped fix.
+- **One task, one session; one branch per pull request** (`docs/agents/pull-request-size.md`).
+  A task that needs several pull requests stays in its session, which opens them one after
+  another; a new session is for an independent task. Lots of the same request are commits on
+  one branch. Push a branch often: it costs nothing without a pull request, and it is how
+  other sessions learn what you are touching. Open the pull request when the work is
+  finished, between 150 and 1,500 hand-written lines, and push to it only a grouped fix. Check: `node scripts/risk-tier.mjs` prints the size; review holds
+  the rest.
 - **Other sessions are working here too.** `node scripts/overlap.mjs` lists the live branches
   that changed the files you changed; the pre-push hook prints it. Read their diff before you
   edit a shared file, or split the work. Do not add to a file every branch appends to: write

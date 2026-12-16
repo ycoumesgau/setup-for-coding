@@ -74,5 +74,6 @@ external sources behind each choice are cited in the sheet that makes it:
 [agent memory](../skills/playbook/sheets/agent-memory.md),
 [verification and CI](../skills/playbook/sheets/verification-and-ci.md),
 [coordination between sessions](../skills/playbook/sheets/coordination-between-sessions.md),
+[pull request size](../skills/playbook/sheets/pull-request-size.md),
 [decisions and escalation](../skills/playbook/sheets/decisions-and-escalation.md),
 [review](../skills/playbook/sheets/review.md).
