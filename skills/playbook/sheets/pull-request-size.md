@@ -43,7 +43,8 @@ and a whole feature at once, which no fresh-context review reads well.
 A band on hand-written lines: below about 150, no pull request of its own; 150 to 1,500, the
 target; above, cut at a seam that is checked on its own, preferably a group of screens with
 their server part, "server first" only when another session consumes it or it carries a
-migration or rights. One open pull request per session, a second only with no file in common,
+migration or rights. The pull requests of one task come from its session, in sequence: a new
+session per pull request loses the thread of the work. One open pull request per session, a second only with no file in common,
 never a branch stacked on an unmerged one. Design pieces keep landing on the same branch,
 with a time limit of a few hours. Reviews and the owner's questions are settled before the
 pull request opens; after, one grouped push per round. The template's

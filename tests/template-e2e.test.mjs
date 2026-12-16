@@ -76,7 +76,7 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
 
 test('the contract carries the token economy rule and its detail file, and each agent names its model and effort', () => {
   assert.match(read('AGENTS.md'), /\*\*Token economy\*\* \(`docs\/agents\/token-economy\.md`\)/)
-  assert.match(read('AGENTS.md'), /\*\*One task, one session, one branch, one pull request\*\* \(`docs\/agents\/pull-request-size\.md`\)/)
+  assert.match(read('AGENTS.md'), /\*\*One task, one session; one branch per pull request\*\* \(`docs\/agents\/pull-request-size\.md`\)/)
   assert.match(read('AGENTS.md'), /\*\*Design requests stay off the critical path\.\*\*/)
   for (const agent of ['reviewer-conformity', 'reviewer-risk', 'Explore']) {
     assert.match(read(`.claude/agents/${agent}.md`), /^model: \w+$/m, `${agent} names no model`)

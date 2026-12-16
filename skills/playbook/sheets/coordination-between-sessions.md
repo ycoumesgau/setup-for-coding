@@ -19,8 +19,9 @@ both fail in ways that have been measured.
 
 ## Decide
 
-1. **The unit of work.** One task, one session, one branch, one pull request. The lots of one
-   request are commits on that branch, not pull requests of their own; how large a pull
+1. **The unit of work.** One task, one session; one branch per pull request. The lots of one
+   request are commits on that branch, not pull requests of their own; a task too large for
+   one pull request stays in its session, which opens them in sequence; how large a pull
    request should be is in the `pull-request-size` sheet.
 2. **Isolation or reservation.** Each session works in its own clone and conflicts are
    resolved at merge, or sessions reserve files or tasks before writing.

@@ -1,7 +1,7 @@
 # Pull request size
 
-How this project cuts work into pull requests. Detail of the "One task, one session, one
-branch, one pull request" rule of `AGENTS.md` section 6. `node scripts/risk-tier.mjs` prints
+How this project cuts work into pull requests. Detail of the "One task, one session; one
+branch per pull request" rule of `AGENTS.md` section 6. `node scripts/risk-tier.mjs` prints
 the size and its band; review holds the rest. The reasons and the traps are in the playbook's
 `pull-request-size` sheet.
 
@@ -15,7 +15,9 @@ between the two.
 1. **The unit.** A pull request delivers a piece that stands on its own, end to end: a screen
    or a flow with its server part, its texts and its tests. Never a design delivery, a review
    round or a red CI run. Independent small fixes of one request go together, cut by surface
-   (the server, one app), not by issue.
+   (the server, one app), not by issue. A task that needs several pull requests stays in the
+   session that started it, which opens them one after another and keeps the thread of the
+   work; a new session is for an independent task.
 2. **The size** is counted in hand-written lines: added plus deleted, without tests, generated
    files and lockfiles (`size.notCounted` in `risk-tiers.json`; add the project's text
    catalogues and copied design files there).
