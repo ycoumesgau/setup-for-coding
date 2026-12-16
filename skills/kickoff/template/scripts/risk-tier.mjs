@@ -19,6 +19,11 @@
  * What it does not see: a risky change in a file whose path looks harmless. Reviewers read
  * the diff; this only decides how many of them, and who merges.
  *
+ * It also prints the size of the change in hand-written lines, without the paths that
+ * `size.notCounted` names (tests, generated files, lockfiles), and where that size falls
+ * against `size.floor` and `size.ceiling` (`docs/agents/pull-request-size.md`). The size
+ * informs; it never fails the command.
+ *
  * Usage: node scripts/risk-tier.mjs [--base origin/main] [--max 0] [--json]
  *        git diff --name-only ... | node scripts/risk-tier.mjs --stdin
  */
@@ -46,6 +51,33 @@ export const tierOf = (files, config) => {
   return { tier, setBy: tiers.filter((entry) => entry.tier === tier).map((entry) => entry.file).sort(), secondPass }
 }
 
+/**
+ * The hand-written size of a change, from `git diff --numstat` lines: added plus deleted, in
+ * the files `size.notCounted` does not name. A binary file counts nothing.
+ */
+export const sizeOf = (numstat, config) => {
+  const notCounted = (config.size?.notCounted ?? []).map(globToRegExp)
+  let counted = 0
+  let excluded = 0
+  for (const line of numstat) {
+    const [added, deleted, ...rest] = line.split('\t')
+    const path = rest.join('\t').replace(/^\.\//, '')
+    if (!path) continue
+    const lines = (Number(added) || 0) + (Number(deleted) || 0)
+    if (notCounted.some((pattern) => pattern.test(path))) excluded += lines
+    else counted += lines
+  }
+  return { counted, excluded }
+}
+
+/** Where a size falls: below the floor, within the target, or above the ceiling. */
+export const bandOf = (counted, size) => {
+  if (!size) return null
+  if (counted < size.floor) return 'below'
+  if (counted > size.ceiling) return 'above'
+  return 'target'
+}
+
 export const configProblems = (config) => {
   const problems = []
   if (!Array.isArray(config.rules) || config.rules.length === 0) problems.push('"rules" must be a non-empty list.')
@@ -56,6 +88,13 @@ export const configProblems = (config) => {
   if (![0, 1, 2].includes(config.default)) problems.push('"default" must be 0, 1 or 2.')
   // An unknown file must never be the cheapest kind: silence would become permission.
   if (config.default === 0) problems.push('"default" may not be 0: a file no rule names is not content by default.')
+  if (config.size !== undefined) {
+    const { floor, ceiling, notCounted } = config.size
+    if (!Number.isInteger(floor) || !Number.isInteger(ceiling) || floor < 0 || floor >= ceiling) {
+      problems.push('"size": "floor" and "ceiling" must be whole numbers, the floor below the ceiling.')
+    }
+    if (!Array.isArray(notCounted)) problems.push('"size": "notCounted" must be a list of paths.')
+  }
   return problems
 }
 
@@ -73,6 +112,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     return index === -1 ? undefined : process.argv[index + 1]
   }
   let files
+  // Piped names carry no line counts, so the size is only computed from git.
+  let size = null
   if (process.argv.includes('--stdin')) {
     files = readFileSync(0, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean)
   } else {
@@ -83,10 +124,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       process.exit(2)
     }
     files = diff.stdout.split('\n').filter(Boolean)
+    if (config.size) {
+      const numstat = git(['diff', '--no-renames', '--numstat', `${base}...HEAD`]).stdout.split('\n').filter(Boolean)
+      const measured = sizeOf(numstat, config)
+      size = { ...measured, band: bandOf(measured.counted, config.size) }
+    }
   }
   const result = tierOf(files, config)
   if (process.argv.includes('--json')) {
-    process.stdout.write(`${JSON.stringify({ ...result, files: files.length })}\n`)
+    process.stdout.write(`${JSON.stringify({ ...result, files: files.length, ...(size ? { size } : {}) })}\n`)
   } else if (result.tier === null) {
     process.stdout.write('risk tier: no file changed.\n')
   } else {
@@ -94,6 +140,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.stdout.write(`risk tier ${result.tier}: ${config.tiers?.[result.tier] ?? ''}\n  set by: ${shown}\n`)
     if (result.secondPass.length > 0) {
       process.stdout.write(`  second review pass, by someone who did not write it: ${result.secondPass.slice(0, 5).join(', ')}\n`)
+    }
+    if (size) {
+      const { floor, ceiling } = config.size
+      const advice = {
+        below: `below the floor of ${floor}: group it with the next lot, unless it is an exception`,
+        target: `within the target, ${floor} to ${ceiling}`,
+        above: `above the ceiling of ${ceiling}: cut it at a seam that is checked on its own`,
+      }[size.band]
+      process.stdout.write(`  size: ${size.counted} hand-written lines (${size.excluded} not counted), ${advice} (docs/agents/pull-request-size.md)\n`)
     }
   }
   const max = option('max')

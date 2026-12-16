@@ -1,7 +1,7 @@
 ---
 title: Data and migrations
 group: foundations
-reviewed: 2026-11-23
+reviewed: 2026-12-16
 ---
 
 # Data and migrations
@@ -71,10 +71,14 @@ the populated replay costs a generator and a CI job; on a prototype with no rows
   their SQL from the current config, not the schema of their time: on an empty database the
   chain stopped at the first seed, and two others, wrapped in `try/catch`, exited green having
   seeded nothing. Never seed through the ORM inside a migration.
-- **Snapshots do not merge.** When two branches each add a migration, the ORM's snapshots
-  conflict silently. The rule that held: the branch that lands second deletes its migration and
-  its registry entry, merges `main`, and regenerates. Generate a migration on the last push, not
-  the first.
+- **Snapshots do not merge, numbers collide.** When two branches each add a migration, a tool
+  that numbers them in sequence gives both the same number, and the snapshots conflict. On one
+  production project with a merge queue, one migration was renumbered three times, about seven
+  hours from queue to merge. What held: before queueing a pull request with a migration, check
+  that no other one is in the queue; then renumber on top of `main` (by script: next number,
+  current time, snapshot regenerated, SQL kept) and queue. Reserving numbers fails: the tool
+  wants them without gaps, and an abandoned reservation blocks the rest. Prefer a tool that
+  names migrations by time and accepts them out of order.
 - **The framework drops what it does not know.** Without the generated bridge, Payload proposes
   to drop the SQL-owned tables at the next migration.
 - **A check that evaluates to NULL passes.** A polymorphic `CHECK (a OR b)` is satisfied by

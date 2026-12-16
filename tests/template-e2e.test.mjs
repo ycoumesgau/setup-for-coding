@@ -64,6 +64,7 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
     'docs/plans/README.md',
     'docs/pitfalls/README.md',
     'docs/agents/token-economy.md',
+    'docs/agents/pull-request-size.md',
   ]) {
     assert.ok(received.includes(path), `missing from the template: ${path}`)
     assert.ok(statSync(join(project, path)).isFile(), `not laid: ${path}`)
@@ -75,6 +76,7 @@ test('the project receives its contract, its checks, its reviewers and its CI', 
 
 test('the contract carries the token economy rule and its detail file, and each agent names its model and effort', () => {
   assert.match(read('AGENTS.md'), /\*\*Token economy\*\* \(`docs\/agents\/token-economy\.md`\)/)
+  assert.match(read('AGENTS.md'), /\*\*One task, one session, one branch, one pull request\*\* \(`docs\/agents\/pull-request-size\.md`\)/)
   assert.match(read('AGENTS.md'), /\*\*Design requests stay off the critical path\.\*\*/)
   for (const agent of ['reviewer-conformity', 'reviewer-risk', 'Explore']) {
     assert.match(read(`.claude/agents/${agent}.md`), /^model: \w+$/m, `${agent} names no model`)
@@ -227,6 +229,13 @@ test('the tier of a change is computed in the project, from what its branch touc
   const code = node(['scripts/risk-tier.mjs', '--base', 'main', '--max', '0'])
   assert.equal(code.status, 1, 'ordinary code must not pass as tier 0')
   assert.match(code.stdout, /^risk tier 1: [\s\S]*set by: src\/total\.ts/)
+  assert.match(code.stdout, /size: 2 hand-written lines \(0 not counted\), below the floor of 150/)
+
+  write('src/total.test.ts', `${'// a test line\n'.repeat(300)}`)
+  write('src/rates.ts', `${'export const rate = 1\n'.repeat(200)}`)
+  commit('feat: rates')
+  const sized = node(['scripts/risk-tier.mjs', '--base', 'main', '--json'])
+  assert.deepEqual(JSON.parse(sized.stdout).size, { counted: 202, excluded: 300, band: 'target' })
 
   write('verify.config.json', read('verify.config.json'))
   write('scripts/verify.mjs', `${read('scripts/verify.mjs')}\n`)

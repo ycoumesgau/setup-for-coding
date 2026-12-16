@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { mergeVerify, modules } from '../skills/kickoff/init.mjs'
 import { exceptionProblems } from '../skills/kickoff/modules/dated-exceptions/files/scripts/exceptions-check.mjs'
 import { decisionsOf, digest } from '../skills/kickoff/modules/weekly-digest/files/scripts/weekly-digest.mjs'
-import { configProblems, tierOf, tierOfFile } from '../skills/kickoff/template/scripts/risk-tier.mjs'
+import { bandOf, configProblems, sizeOf, tierOf, tierOfFile } from '../skills/kickoff/template/scripts/risk-tier.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const tiers = JSON.parse(readFileSync(join(here, '..', 'skills/kickoff/template/risk-tiers.json'), 'utf8'))
@@ -84,6 +84,30 @@ test('a tier configuration that would make silence mean permission is refused', 
   assert.match(configProblems({ ...tiers, default: 0 }).join(' '), /may not be 0/)
   assert.match(configProblems({ rules: [], default: 1 }).join(' '), /non-empty list/)
   assert.match(configProblems({ rules: [{ tier: 3, paths: ['a'] }], default: 1 }).join(' '), /must be 0, 1 or 2/)
+  assert.match(configProblems({ ...tiers, size: { floor: 1500, ceiling: 150, notCounted: [] } }).join(' '), /floor below the ceiling/)
+  assert.match(configProblems({ ...tiers, size: { floor: 150, ceiling: 1500 } }).join(' '), /"notCounted" must be a list/)
+})
+
+test('the size of a change counts hand-written lines, not tests, generated files or lockfiles', () => {
+  const numstat = [
+    '120\t30\tsrc/billing/invoice.ts',
+    '400\t0\tsrc/billing/invoice.test.ts',
+    '90\t0\ttests/isolation/invoices.test.ts',
+    '9000\t0\tdb/migrations/meta/0042_snapshot.json',
+    '3000\t2000\tpnpm-lock.yaml',
+    '-\t-\tdocs/logo.png',
+    '12\t0\tdb/migrations/0042_invoices.sql',
+  ]
+  assert.deepEqual(sizeOf(numstat, tiers), { counted: 162, excluded: 14490 })
+  assert.deepEqual(sizeOf(numstat, { rules: [] }), { counted: 14652, excluded: 0 }, 'with no size rule, every line counts')
+})
+
+test('a size falls below the floor, within the target, or above the ceiling', () => {
+  assert.equal(bandOf(149, tiers.size), 'below')
+  assert.equal(bandOf(150, tiers.size), 'target')
+  assert.equal(bandOf(1500, tiers.size), 'target')
+  assert.equal(bandOf(1501, tiers.size), 'above')
+  assert.equal(bandOf(10, undefined), null)
 })
 
 const entry = (over = {}) => ({

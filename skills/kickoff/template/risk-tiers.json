@@ -57,5 +57,23 @@
     "0": "content only: pages and images under docs/, and README files. Merges once CI is green and one fresh-context review found nothing blocking.",
     "1": "ordinary code, and decision records. Reviewed with fresh context, merged by whoever holds the merge.",
     "2": "what binds the project (its checks, CI, contract, instructions for agents and product requirements), or authentication, tenancy, billing and migrations. The owner merges."
+  },
+  "size": {
+    "floor": 150,
+    "ceiling": 1500,
+    "notCounted": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/__snapshots__/**",
+      "**/migrations/meta/**",
+      "**/*.snap",
+      "**/*.lock",
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "**/*.min.*"
+    ]
   }
 }
